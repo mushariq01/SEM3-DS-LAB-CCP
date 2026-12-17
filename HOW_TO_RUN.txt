@@ -1,0 +1,139 @@
+================================================================================
+  SMART PARKING LOT MANAGEMENT AND QUEUE SIMULATOR - INSTRUCTOR RUN GUIDE
+================================================================================
+Institution : Hyderabad Institute for Technology and Management Sciences (HITMS)
+Department  : Faculty of Computing Emerging & Technology (FCET) - CS
+Course      : Data Structures Lab (Open-Ended Lab / Semester Project)
+Group       : Fusion Four (BSCS 3rd Semester, Section CS-B)
+Submitted To: Syed Mohid Hassan
+
+--------------------------------------------------------------------------------
+1. PROJECT FOLDER STRUCTURE
+--------------------------------------------------------------------------------
+  Final_Project\
+  |-- gui\                                 <-- Web GUI Simulator (No server needed)
+  |   |-- index.html                       Main entry page (open in browser)
+  |   |-- parking.css                      Styling & responsive layout
+  |   |-- parking.js                       Simulator logic & data structures
+  |   |-- illustration.js                  Cover isometric SVG artwork
+  |   `-- logo.png                         Institute logo
+  |
+  |-- cli\                                 <-- Java Console Application (CLI)
+  |   |-- ParkingSystem.java               Core data structures & parking service
+  |   |-- SmartParkingCLI.java             Interactive terminal menu (options 0-8)
+  |   `-- *.class                          Pre-compiled Java class files
+  |
+  |-- Smart_Parking_Lot_Project_Report.pdf Formal Semester Project Report
+  |-- PROJECT_CONTEXT.md                   Complete technical project reference
+  `-- HOW_TO_RUN.txt                       This step-by-step instructor guide
+
+--------------------------------------------------------------------------------
+2. PART A: HOW TO RUN & CHECK THE WEB GUI (gui\)
+--------------------------------------------------------------------------------
+Requirements: Any modern web browser (Chrome, Edge, Firefox, Safari).
+No installation, build step, or internet connection is required.
+
+Step 1: Open the `gui` folder.
+Step 2: Double-click `index.html` (or right-click -> Open with -> Edge/Chrome).
+        (Optional: If you prefer serving via terminal, run from the project root:
+         `python -m http.server 8000 --directory gui` and open http://localhost:8000)
+
+Step 3: Click the "Launch Simulator" button on the cover page.
+
+Recommended Quick Inspection Walkthrough (GUI):
+  1. Register Vehicles ("Parking lot" tab):
+     - Click "Register vehicle" (or click any "+ Free" slot).
+     - Enter a plate (e.g., ABC-123), pick Bike / Car / Truck, and submit.
+     - Verify the vehicle animates into the lowest available slot (Slot 01).
+     - Try registering the exact same plate again -> duplicate is rejected.
+
+  2. Test Waiting Queue & Overflow ("Fill demo" + "Waiting queue" tab):
+     - Click "Fill demo" -> "Fill lot" to quickly occupy all 20 slots and add
+       3 vehicles (HYD-101+) into the Circular Waiting Queue.
+     - Open the "Waiting queue" tab to inspect the FIFO order and live wait timer.
+
+  3. Test Checkout, Billing & Queue Promotion:
+     - Return to "Parking lot" tab and click any parked vehicle (or use
+       "Find / check out").
+     - Enter Demo minutes = 61 (for a Car at Rs. 50/hr) -> verify billed hours
+       show 2 hr and fee shows Rs. 100, then click "Check out".
+     - Observe that the freed slot immediately promotes the 1st queued vehicle,
+       and Revenue increases by Rs. 100.
+
+  4. Test Undo Stack:
+     - Click "Undo last" and confirm.
+     - If the last registered vehicle is still active, it is removed; if it
+       already checked out, the outdated undo entry is safely skipped without
+       affecting history or revenue.
+
+  5. Test Parking History ("History" tab):
+     - View completed sessions (newest first via Singly Linked List).
+     - Filter by plate, or click "Delete" on a session and confirm that
+       the record is removed while total Revenue stays unchanged.
+
+  6. Inspect Live Data Structures ("Data structures" tab):
+     - Fixed Array (20 indexed cells)
+     - Circular Queue (interactive 20-node ring showing Head and Tail pointers)
+     - Undo Stack (LIFO view, max 50 records)
+     - Singly Linked List (Head -> ... -> null session chain) + Activity Log
+
+--------------------------------------------------------------------------------
+3. PART B: HOW TO RUN & CHECK THE JAVA CLI (cli\)
+--------------------------------------------------------------------------------
+Requirements: Java JDK 8 or newer (`java` and `javac` available in PATH).
+
+Step 1: Open Command Prompt or PowerShell in the project root folder:
+        D:\University\Semester 3\Data Structures Lab\Final_Project
+
+Step 2: (Optional - pre-compiled .class files are already included)
+        To recompile from source:
+          javac -d cli cli\ParkingSystem.java cli\SmartParkingCLI.java
+
+Step 3: Launch the CLI application:
+          java -cp cli SmartParkingCLI
+
+        (Alternatively, if your terminal is already inside the `cli` folder:
+          javac ParkingSystem.java SmartParkingCLI.java
+          java SmartParkingCLI)
+
+Recommended Quick Inspection Walkthrough (CLI Menu):
+  - On launch, the 4x5 Dashboard (Slots 01-20) and stats header print automatically.
+  - Option 2 (Register Vehicle):
+      Enter plate (e.g., ABC-123) and type (1=Bike, 2=Car, 3=Truck).
+      Verify Slot #1 is assigned. Try registering ABC-123 again to confirm
+      duplicate rejection.
+  - Option 3 (Search Active Vehicle):
+      Search ABC-123 to view location, arrival timestamp, elapsed minutes, and
+      estimated fee.
+  - Option 4 (Checkout Vehicle & Calculate Fee):
+      Enter ABC-123 and demo minutes = 61 (or press Enter for live time).
+      Verify fee calculation: max(1, ceil(minutes / 60)) * hourlyRate.
+  - Option 5 (Undo Last Registration):
+      Register a new vehicle (Option 2), then select Option 5 to undo it.
+      Also works after checkout (discards outdated undo entry safely).
+  - Option 6 (View Waiting Queue):
+      Appears in FIFO order once all 20 slots are occupied; checking out a
+      parked vehicle promotes Queue Position #1 into the freed slot while
+      retaining its original arrival time.
+  - Option 7 (Parking History):
+      Submenu to view all completed sessions, search by plate, or delete a
+      session by ID (revenue and live occupancy remain unchanged).
+  - Option 8 (Data Structures Visualizer & Activity Log):
+      Prints the internal state of all 4 manually implemented structures:
+        [1] FixedArray<Vehicle> (20 slots)
+        [2] CircularQueue<Vehicle> (raw buffer, head/tail indices, FIFO order)
+        [3] SinglyLinkedList<ParkingSession> (Head -> ... -> null)
+        [4] ArrayStack<UndoRecord> (TOP -> ... stack layout)
+        [5] Activity Log SinglyLinkedList<String> (newest first)
+  - Option 0: Exit the CLI safely.
+
+--------------------------------------------------------------------------------
+4. QUICK REFERENCE: RULES & RATES
+--------------------------------------------------------------------------------
+  - Capacities  : 20 Parking Slots | 20 Waiting Queue | 50 Undo Stack Records
+  - Hourly Rates: Bike = Rs. 20/hr | Car = Rs. 50/hr | Truck = Rs. 80/hr
+  - Billing     : Minimum 1 hour; rounds up per started hour
+                  Fee = max(1, ceil(minutes / 60)) * hourlyRate
+                  (Queue wait time counts toward stay duration after promotion)
+  - Storage     : Purely in-memory (resets when browser refreshes or CLI exits)
+================================================================================
